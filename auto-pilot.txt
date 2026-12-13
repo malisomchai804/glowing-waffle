@@ -125,7 +125,8 @@ Automatic calendar (Thailand time):
 
 Queue after 001 (already done on laptop):
   next cloud runs → 002 → 003 → 004 → then need new scripts
-  (or set GEMINI_API_KEY secret and tick generate_if_empty when queue is empty)
+  Daily runs write a new script with Gemini by themselves when the queue is empty
+  (needs the GEMINI_API_KEY secret; without it the run just skips that day)
 
 Optional after each publish (helps views, not required for autopilot):
 [ ] Pin the comment from YOUTUBE-STUDIO-STEPS.md / state/kits/

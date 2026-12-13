@@ -67,7 +67,8 @@ jobs:
           if [ "${{ github.event.inputs.skip_source_check }}" = "true" ]; then
             args+=(--skip-source-check)
           fi
-          if [ "${{ github.event.inputs.generate_if_empty }}" = "true" ]; then
+          # Daily scheduled runs always write a new script with Gemini when the queue is empty.
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.generate_if_empty }}" = "true" ]; then
             args+=(--generate-if-empty)
           fi
           python -u -m src.make_video "${args[@]}"
