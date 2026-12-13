@@ -164,7 +164,11 @@ def _dialog(start: float, end: float, style: str, text: str) -> str:
 def _fit_rows(text: str, width: int) -> list[str]:
     rows = wrap_thai(text, width)
     if len(rows) == 2 and len(rows[1]) < 8:
-        rows = wrap_thai(text, max(8, (len(text) + 1) // 2))
+        # Balance a short second line, but never by cutting a word in two.
+        longest = max((len(word) for word in text.split(" ")), default=0)
+        balanced = wrap_thai(text, max(8, (len(text) + 1) // 2, longest))
+        if len(balanced) == 2:
+            rows = balanced
     return rows
 
 
@@ -584,6 +588,44 @@ def _render_brand_clip(
     )
 
 
+def _photo_layers(pieces: list[dict], first_input: int) -> tuple[list[str], str, str]:
+    """ffmpeg inputs and filter steps that lay each section's photo into PHOTO_BOX.
+
+    The photo fades in just after the slide changes, drifts in very slowly (a gentle
+    Ken Burns push, calm enough for older eyes), and sits in a white mat with a gold edge.
+    Returns (inputs, graph text ending with ';', label to feed the card layer).
+    """
+    from src.motion import PHOTO_BOX
+    from src.photos import LIBRARY
+
+    x, y, box_w, box_h = PHOTO_BOX
+    inner_w, inner_h = box_w - 26, box_h - 26
+    inputs: list[str] = []
+    steps = ["[0:v]fps=30,setsar=1[pb0];"]
+    last = "[pb0]"
+    shown = [piece for piece in pieces if piece.get("photo")]
+    for number, piece in enumerate(shown):
+        t0 = piece["start"] + 0.3
+        t1 = piece["end"]
+        span = max(1.0, t1 - t0 + 0.2)
+        frames = int(span * 30) + 2
+        index = first_input + number
+        inputs += ["-loop", "1", "-framerate", "30", "-t", f"{span:.3f}", "-i", str(LIBRARY / piece["photo"]["file"])]
+        zoom = f"min(1+0.10*on/{frames},1.10)"
+        steps.append(
+            f"[{index}:v]scale={inner_w * 2}:{inner_h * 2}:force_original_aspect_ratio=increase,"
+            f"crop={inner_w * 2}:{inner_h * 2},setsar=1,"
+            f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s={inner_w}x{inner_h}:fps=30,"
+            f"pad={inner_w + 20}:{inner_h + 20}:10:10:white,pad={box_w}:{box_h}:3:3:{GOLD},"
+            f"format=yuva420p,fade=t=in:st=0:d=0.45:alpha=1,setpts=PTS-STARTPTS+{t0:.3f}/TB[ph{number}];"
+        )
+        steps.append(
+            f"{last}[ph{number}]overlay=x={x}:y={y}:enable='between(t,{t0:.3f},{t1:.3f})':eof_action=pass[pb{number + 1}];"
+        )
+        last = f"[pb{number + 1}]"
+    return inputs, "".join(steps), last
+
+
 def _encode_body(
     work: Path,
     listing: Path,
@@ -592,6 +634,7 @@ def _encode_body(
     dest: Path,
     duration: float,
     vertical: bool = False,
+    pieces: list[dict] | None = None,
 ) -> None:
     _require_logo()
     if vertical:
@@ -601,15 +644,17 @@ def _encode_body(
     else:
         size = 148
         place = "x=28:y='16+5*sin(2*PI*t/6)'"
-    # Background -> cards (header plates, text) -> logo -> wipe transition on top.
+    # Background -> section photos -> cards (header plates, text) -> logo -> wipe transition on top.
     fonts = filter_path(FONTS, work)
+    photo_inputs, photo_graph, photo_out = _photo_layers(pieces or [], first_input=3)
     top = overlay_ass_path(ass)
     finish = f"[withlogo]ass={filter_path(top, work)}:fontsdir={fonts}[v]" if top.exists() else "[withlogo]null[v]"
     graph = (
         f"[2:v]scale={size}:{size}:flags=lanczos,"
         f"pad={size + 16}:{size + 16}:8:8:0xFFFFFF,"
         f"pad={size + 28}:{size + 28}:6:6:{GOLD},setsar=1,format=rgba[lg];"
-        f"[0:v]fps=30,setsar=1,ass={filter_path(ass, work)}:fontsdir={fonts}[base];"
+        + photo_graph
+        + f"{photo_out}ass={filter_path(ass, work)}:fontsdir={fonts}[base];"
         f"[base][lg]overlay={place}:eval=frame:eof_action=repeat[withlogo];"
         + finish
     )
@@ -626,6 +671,7 @@ def _encode_body(
             str(audio),
             "-i",
             str(LOGO),
+            *photo_inputs,
             "-filter_complex",
             graph,
             "-map",
@@ -948,6 +994,12 @@ def assemble(
         )
 
     vertical = brief
+    photos_used: list[dict] = []
+    if not vertical:
+        from src.photos import choose
+
+        photos_used = choose(pieces, script)
+        print(f"ภาพประกอบ {len(photos_used)} ภาพ")
     ass = work / "cards.ass"
     loop = make_loop_background(work / "bg", vertical)
     sfx = write_ass(ass, pieces, script["as_of"], vertical, total=duration)
@@ -958,7 +1010,7 @@ def assemble(
     audio = scored
 
     body = work / "video-body.mp4"
-    _encode_body(work, loop, ass, audio, body, duration, vertical)
+    _encode_body(work, loop, ass, audio, body, duration, vertical, pieces)
     intro = work / "intro.mp4"
     outro = work / "outro.mp4"
     _render_brand_clip(work, intro, "intro", script["as_of"], intro_seconds, vertical)
@@ -999,6 +1051,7 @@ def assemble(
         "srt": srt,
         "thumbnail": thumbnail,
         "engines": sorted(engines),
+        "photos": photos_used,
     }
 
 

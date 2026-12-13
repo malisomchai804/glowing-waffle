@@ -66,7 +66,9 @@ def build_description(
     engines: list[str],
     channel: dict,
     more: str = "",
+    photos: list[dict] | None = None,
 ) -> str:
+    from src.photos import credits
     from src.seo import build_hashtags
 
     chapters = []
@@ -99,6 +101,8 @@ def build_description(
         + (f"{more}\n\n" if more else "")
         +
         f"แหล่งที่มา\n{sources}\n\n"
+        + (f"{credits(photos)}\n\n" if photos else "")
+        +
         "ช่องนี้ไม่ใช่หน่วยงานรัฐ ไม่เคยขอข้อมูลส่วนตัว เลขบัตรประชาชน รหัส OTP หรือให้โอนเงินใดๆ\n"
         "หากมีผู้แอบอ้างชื่อช่องติดต่อท่าน โปรดอย่าหลงเชื่อ\n"
         f"{voice} เสียงนี้เป็นเสียงสังเคราะห์ ไม่ใช่บุคคลจริง\n"
@@ -426,7 +430,9 @@ def main() -> int:
     thumbnail = package / "thumbnail.jpg"
     thumbnail.write_bytes(result["thumbnail"].read_bytes())
     (package / "captions.srt").write_text(result["srt"].read_text(encoding="utf-8"), encoding="utf-8")
-    description = build_description(script, result["pieces"], warnings, result["engines"], channel)
+    description = build_description(
+        script, result["pieces"], warnings, result["engines"], channel, photos=result.get("photos")
+    )
     (package / "description.txt").write_text(description, encoding="utf-8")
     (package / "title.txt").write_text(script["title"] + "\n", encoding="utf-8")
     (package / "title-options.txt").write_text("\n".join(title_options(script)) + "\n", encoding="utf-8")
@@ -466,7 +472,8 @@ def main() -> int:
             )
             more = watch_next(state.get("done", []), script["id"], playlist_id)
             description = build_description(
-                script, result["pieces"], warnings, result["engines"], channel, more
+                script, result["pieces"], warnings, result["engines"], channel, more,
+                photos=result.get("photos"),
             )
             (package / "description.txt").write_text(description, encoding="utf-8")
             (package / "pinned-comment.txt").write_text(build_comment(script, more), encoding="utf-8")

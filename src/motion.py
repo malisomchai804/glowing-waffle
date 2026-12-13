@@ -24,6 +24,9 @@ WARN = "&H00321F7A&"
 WHITE = "&H00FFFFFF&"
 RED = "&H003539E5&"
 
+# Where a section photo sits on the 1920x1080 frame: x, y, width, height.
+PHOTO_BOX = (1110, 300, 730, 600)
+
 HEADER_COLOR = {"title": TEAL, "points": TEAL, "numbers": TEAL, "warning": WARN, "end": TEAL}
 
 Cue = tuple[float, str]
@@ -140,6 +143,16 @@ def piece_events(piece: dict, as_of: str, vertical: bool, fit_rows, wrap_lines) 
     # Content area between the header (+progress bar) and the footer, or the Short's logo.
     top, bottom = (340, 1410) if vertical else (262, 950)
     card_x, card_w = (50, 980) if vertical else (110, 1700)
+    photo = piece.get("photo") if not vertical and layout != "title" else None
+    wrap = 25 if vertical else 40
+    if photo:
+        # Cards take the left side; render._encode_body lays the photo into PHOTO_BOX.
+        card_w = PHOTO_BOX[0] - card_x - 50
+        wrap = 30
+        px, py, pw, ph = PHOTO_BOX
+        tag_w, tag_h = 230, 58
+        events.append(_shape(start + 0.5, end, rf"\an7\pos({px + 18},{py + ph - tag_h - 18})\fad(300,0)\1c{INK}\1a&H30&", _round_rect(tag_w, tag_h, 29), 2))
+        events.append(_dialog(start + 0.5, end, "Pill", rf"{{\an5\pos({px + 18 + tag_w // 2},{py + ph - tag_h // 2 - 18})\fad(300,0)\fs34}}" + ass_escape("ภาพประกอบ"), 3))
 
     if layout == "title":
         size_first, size_rest = (88, 68) if vertical else (92, 64)
@@ -170,7 +183,7 @@ def piece_events(piece: dict, as_of: str, vertical: bool, fit_rows, wrap_lines) 
     # so the eye knows where the narrator is; it returns to ink when the next one arrives.
     size = 66 if vertical else 68
     line_h = int(size * 1.42)
-    bullets = [rows for rows in (fit_rows(line, 25 if vertical else 40) for line in lines) if rows]
+    bullets = [rows for rows in (fit_rows(line, wrap) for line in lines) if rows]
     if not bullets:
         return events, cues
     gap = 24
