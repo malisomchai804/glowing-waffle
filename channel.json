@@ -11,8 +11,8 @@
   "min_seconds": 720,
   "max_seconds": 900,
   "target_seconds": 820,
-  "section_pause_seconds": 0.35,
-  "chars_per_second": 15.03,
+  "section_pause_seconds": 0.9,
+  "chars_per_second": 13.5,
   "category_id": "27",
   "publish": {
     "mode": "schedule",

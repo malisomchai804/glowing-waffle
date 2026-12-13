@@ -149,3 +149,55 @@ def unexpected_numbers(text: str, allowed: set[str], phone_patterns: list[str]) 
             continue
         bad.append(match)
     return bad
+
+
+# --- Spoken phrasing -------------------------------------------------------
+# Thai scripts have no full stops, so the voice service reads a whole section as
+# one breathless sentence. A human narrator breathes after each polite ending
+# (ค่ะ, นะคะ) and takes short beats at clause breaks. These helpers recreate that.
+
+SENTENCE_END_RE = re.compile(r"(?<=ค่ะ) |(?<=คะ) |(?<=ครับ) |(?<=[?!]) ")
+MONTHS = (
+    "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+    "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม",
+)
+PHRASE_MIN_CHARS = 24  # about two seconds of speech between short beats
+TAIL_MIN_CHARS = 12  # no beat right before a sentence ends
+
+
+def spoken_sentences(text: str) -> list[str]:
+    """Split narration after each polite ending, keeping the original words."""
+    parts = [part.strip() for part in SENTENCE_END_RE.split(text.strip())]
+    return [part for part in parts if part]
+
+
+def _beat_allowed(left: str, right: str) -> bool:
+    if right.startswith("ๆ") or left.endswith("ๆ"):
+        return False
+    for word in (left, right):
+        if len(word) < 3 or DIGIT_RE.fullmatch(word) or word in MONTHS:
+            return False
+    return True
+
+
+def with_breath_marks(sentence: str) -> str:
+    """Turn some spaces into commas so the voice takes a short beat there.
+
+    A comma on every space sounds choppy, so a beat goes in only after about
+    two seconds of speech, never inside a number, a date or a ๆ repeat.
+    """
+    words = sentence.split(" ")
+    if len(words) < 3:
+        return sentence
+    out = words[0]
+    run = len(words[0])
+    for index in range(1, len(words)):
+        left, right = words[index - 1], words[index]
+        tail = sum(len(word) for word in words[index:])
+        if run >= PHRASE_MIN_CHARS and tail >= TAIL_MIN_CHARS and _beat_allowed(left, right):
+            out += ", " + right
+            run = len(right)
+        else:
+            out += " " + right
+            run += len(right) + 1
+    return out

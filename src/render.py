@@ -9,6 +9,7 @@ import wave
 from pathlib import Path
 
 from src.textutil import ass_escape, ass_time, is_mark, srt_time, wrap_thai
+from src.textutil import spoken_sentences, with_breath_marks
 from src.tts import synthesize_section, wav_seconds
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -754,17 +755,6 @@ def _atempo(src: Path, dest: Path, factor: float) -> None:
     )
 
 
-def _cues_for(text: str, bounds: list[dict], start: float) -> list[tuple[float, float, str]]:
-    cues: list[tuple[float, float, str]] = []
-    if bounds:
-        for bound in bounds:
-            cue_start = start + (bound["offset"] / 10_000_000)
-            cue_end = cue_start + (bound["duration"] / 10_000_000)
-            cues.extend(_split_caption(bound["text"], cue_start, cue_end))
-        return cues
-    return _split_caption(text, start, start + max(1.0, len(text) / 14))
-
-
 def _split_caption(text: str, start: float, end: float) -> list[tuple[float, float, str]]:
     rows = wrap_thai(text, 38)
     groups = [rows[i : i + 2] for i in range(0, len(rows), 2)] or [[""]]
@@ -822,6 +812,77 @@ def _cached_voice(text: str, mp3: Path, voice: str, rate: str, pitch: str) -> tu
     return bounds, engine
 
 
+def _trim_edges(src: Path, dest: Path) -> None:
+    """Drop the voice service's own lead-in and its ~1 s tail, so breaths are ours."""
+    run_ffmpeg(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(src),
+            "-af",
+            "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.04,"
+            "areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.06,areverse",
+            "-ar",
+            "44100",
+            "-ac",
+            "1",
+            "-c:a",
+            "pcm_s16le",
+            str(dest),
+        ]
+    )
+
+
+def _breath_seconds(sentence: str, index: int) -> float:
+    """A human pause after a sentence: 0.5-0.8 s, a little longer after a question."""
+    wobble = (sum(map(ord, sentence)) * 7 + index * 13) % 31 / 100
+    base = 0.5 + wobble
+    if sentence.rstrip().endswith(("ไหมคะ", "?", "หรือเปล่าคะ")):
+        base += 0.15
+    return round(base, 2)
+
+
+def _voice_passage(
+    text: str,
+    work: Path,
+    stem: str,
+    voice: str,
+    rate: str,
+    pitch: str,
+) -> tuple[Path, list[tuple[float, float, str]], set[str]]:
+    """Voice one section sentence by sentence, with short beats and real breaths.
+
+    Returns the joined wav, captions relative to its start, and engines used.
+    Captions keep the script's own words (the commas are only for the voice).
+    """
+    sentences = spoken_sentences(text) or [text]
+    pieces: list[Path] = []
+    cues: list[tuple[float, float, str]] = []
+    engines: set[str] = set()
+    cursor = 0.0
+    for index, sentence in enumerate(sentences):
+        mp3 = work / f"{stem}-{index:02d}.mp3"
+        raw = work / f"{stem}-{index:02d}-raw.wav"
+        wav = work / f"{stem}-{index:02d}.wav"
+        _bounds, engine = _cached_voice(with_breath_marks(sentence), mp3, voice, rate, pitch)
+        engines.add(engine)
+        _to_wav(mp3, raw)
+        _trim_edges(raw, wav)
+        spoken = wav_seconds(wav)
+        cues.extend(_split_caption(sentence, cursor, cursor + spoken))
+        pieces.append(wav)
+        cursor += spoken
+        if index < len(sentences) - 1:
+            breath = work / f"{stem}-{index:02d}-breath.wav"
+            _silence(breath, _breath_seconds(sentence, index))
+            pieces.append(breath)
+            cursor += wav_seconds(breath)
+    joined = work / f"{stem}.wav"
+    _concat(pieces, joined)
+    return joined, cues, engines
+
+
 def assemble(
     script: dict,
     work: Path,
@@ -844,15 +905,14 @@ def assemble(
     engines: set[str] = set()
     cursor = 0.0
     for index, section in enumerate(sections):
-        mp3 = work / f"voice-{index:02d}.mp3"
-        wav = work / f"voice-{index:02d}.wav"
         print(f"พากย์ท่อน {index + 1}/{len(sections)} {section['heading']}")
-        bounds, engine = _cached_voice(section["narration"], mp3, voice, rate, pitch)
-        engines.add(engine)
-        _to_wav(mp3, wav)
+        wav, local_cues, used = _voice_passage(
+            section["narration"], work, f"voice-{index:02d}", voice, rate, pitch
+        )
+        engines.update(used)
         spoken = wav_seconds(wav)
         wavs.append(wav)
-        cues.extend(_cues_for(section["narration"], bounds, cursor))
+        cues.extend((start + cursor, end + cursor, text) for start, end, text in local_cues)
         end = cursor + spoken
         hold = pause if index < len(sections) - 1 else 0.0
         if hold:
@@ -960,18 +1020,17 @@ def _fit_length(script, work, channel, pieces, cues, audio, duration, voice, pit
     while duration < low and stretches < 2:
         stretches += 1
         print(f"ความยาวยังไม่ถึง 12 นาที ({duration:.0f} วินาที) เติมท่อนทวน")
-        extra_mp3 = work / f"recap-{stretches}.mp3"
-        extra_wav = work / f"recap-{stretches}.wav"
         narration = _recap_narration(script)
-        bounds, engine = synthesize_section(narration, extra_mp3, voice, "-18%", pitch)
-        engines.add(engine)
-        _to_wav(extra_mp3, extra_wav)
+        extra_wav, recap_cues, used = _voice_passage(
+            narration, work, f"recap-{stretches}", voice, "-18%", pitch
+        )
+        engines.update(used)
         silence = work / f"recap-gap-{stretches}.wav"
         _section_gap(silence, 0.4)
         joined = work / f"voice-plus-{stretches}.wav"
         _concat([audio, silence, extra_wav], joined)
         spoken = wav_seconds(extra_wav)
-        cues.extend(_cues_for(narration, bounds, duration + 0.4))
+        cues.extend((start + duration + 0.4, end + duration + 0.4, text) for start, end, text in recap_cues)
         pieces.append(
             {
                 "heading": "ทวนอีกครั้ง",
