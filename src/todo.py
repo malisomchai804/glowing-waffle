@@ -162,7 +162,7 @@ def write_todo(state: dict, folder: Path) -> Path:
         f"Videos stay here until {KEEP_DAYS} days after they go public. Times are Thailand time. "
         f"Updated {_say(now)}.",
         "",
-        "About 5 minutes per video. Do the long video after it goes public (18:00), the Short after 20:00.",
+        "About 5 minutes per video. Do the long video after it goes public (04:00), the Short after 06:00.",
         "",
         "---",
         "",

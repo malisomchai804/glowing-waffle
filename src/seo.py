@@ -202,8 +202,8 @@ Optional: add one card about halfway through, pointing to the playlist.
 Wait for the copyright check to finish. It should say "No issues found".
 
 ## Step 19. Visibility
-If GitHub uploaded with auto-publish, Studio already shows **Scheduled for 18:00 Thailand**. Do not change it unless you want a different time.
-If you uploaded by hand, choose Schedule → 18:00 Thailand → Schedule.
+If GitHub uploaded with auto-publish, Studio already shows **Scheduled for 04:00 Thailand**. Do not change it unless you want a different time.
+If you uploaded by hand, choose Schedule → 04:00 Thailand → Schedule.
 
 ## Step 20. Pin the comment (after the video is public)
 GitHub posts this comment (summary + quiz) automatically within about 20 minutes of the video going public.

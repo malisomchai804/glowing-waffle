@@ -23,11 +23,10 @@ on:
         default: false
         required: true
         type: boolean
-  # Sunday, Tuesday, Thursday, Saturday at 13:00 Thailand (UTC+7).
-  # Starts 5 h early: GitHub often starts cron runs 30-60 min late, and the
-  # 18:00 slot is only used if upload finishes 90+ min before it.
+  # Every day at 10:00 Thailand (UTC+7). The video is uploaded as Scheduled for
+  # 04:00 Thailand the next morning, leaving ~18 h to swap the thumbnail in Studio.
   schedule:
-    - cron: "0 6 * * 0,2,4,6"
+    - cron: "0 3 * * *"
 
 permissions:
   contents: write

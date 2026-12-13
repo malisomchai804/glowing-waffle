@@ -16,12 +16,12 @@
   "category_id": "27",
   "publish": {
     "mode": "schedule",
-    "long_time": "18:00",
+    "long_time": "04:00",
     "short_delay_minutes": 120,
     "utc_offset_hours": 7,
     "min_lead_minutes": 90,
     "max_data_age_days": 20,
-    "weekdays": ["sun", "tue", "thu", "sat"],
+    "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "extra_shorts": [
       {"kind": "focus", "after_hours": 13},
       {"kind": "quiz", "after_hours": 18}

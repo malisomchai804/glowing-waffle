@@ -2,11 +2,11 @@ name: Comment after publish
 
 on:
   workflow_dispatch:
-  # 07:20, 12:20, 18:20, 20:20 and 22:20 Thailand (UTC+7): just after the extra Shorts
-  # (07:00, 12:00), the long video (18:00)
-  # and the Short (20:00) go public. Each run is cheap and does nothing if there is no work.
+  # 04:20, 06:20, 17:20 and 22:20 Thailand (UTC+7): just after the long video (04:00),
+  # the Short (06:00) and the extra Shorts (17:00, 22:00) go public.
+  # Each run is cheap and does nothing if there is no work.
   schedule:
-    - cron: "20 0,5,11,13,15 * * *"
+    - cron: "20 21,23,10,15 * * *"
 
 permissions:
   contents: write

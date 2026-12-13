@@ -274,7 +274,7 @@ _WEEKDAY = {"mon": 0, "tue": 1, "wed": 2, "thu": 3, "fri": 4, "sat": 5, "sun": 6
 
 
 def publish_slots(script: dict, channel: dict) -> tuple[str | None, str | None, str]:
-    """Next long-video 18:00 Thailand slot (Sun/Tue/Thu/Sat) and Short after it, as UTC."""
+    """Next long-video slot (channel.json publish.long_time / weekdays, Thailand) and Short after it, as UTC."""
     rules = channel.get("publish") or {}
     mode = (os.environ.get("PUBLISH_MODE") or rules.get("mode") or "private").lower()
     if mode != "schedule":

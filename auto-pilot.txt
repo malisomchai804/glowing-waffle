@@ -2,8 +2,9 @@ AUTO-PILOT CHECKLIST
 สวัสดิการวัยเก๋า เข้าใจง่าย
 
 This file is your one checklist to turn the laptop factory into a free cloud autopilot:
-GitHub makes the video + Short → uploads to YouTube → goes Public at 18:00 Thailand
-(Short at 20:00) on Sunday, Tuesday, Thursday, Saturday.
+GitHub makes the video + Short → uploads to YouTube → goes Public at 04:00 Thailand
+(Short at 06:00) every day. GitHub uploads at ~10:00 the day before, so you can
+change the thumbnail in Studio before it goes public.
 
 Mark each line [x] when done.
 
@@ -13,7 +14,7 @@ A. ALREADY DONE ON THIS LAPTOP (you can skip)
 ============================================================
 [x] Scripts, queue, facts, fonts, logo
 [x] Long video + Short render code
-[x] Auto schedule settings in channel.json (18:00 / 20:00, Sun Tue Thu Sat)
+[x] Auto schedule settings in channel.json (04:00 / 06:00, every day)
 [x] GitHub Actions workflow (.github/workflows/make-video.yml)
 [x] Video 001 already rendered locally and marked done
 [ ] (optional) Watch 001 before you upload it by hand later
@@ -105,7 +106,7 @@ D. FIRST CLOUD TEST (do this once before trusting autopilot)
         - Summary should show YouTube links + the scheduled times
 [ ] 24. Open YouTube Studio → Content
         You should see the new long video and Short as Scheduled
-        Long ≈ 18:00 Thailand, Short ≈ 20:00 Thailand
+        Long ≈ 04:00 Thailand (next morning), Short ≈ 06:00
         (If data is older than 20 days it stays Private with no schedule on purpose)
 
 
@@ -115,11 +116,12 @@ E. AFTER THAT: HANDS-OFF WEEKLY LOOP
 Nothing to click on the laptop.
 
 Automatic calendar (Thailand time):
-  Sun / Tue / Thu / Sat
-    16:00  GitHub starts render
-    ~17:00 Upload finishes (Private + schedule set)
-    18:00  Long video goes Public by itself
-    20:00  Short goes Public by itself
+  Every day
+    10:00  GitHub starts render
+    ~11:00 Upload finishes (Private + scheduled for 04:00 next morning)
+    11:00 - 03:30  Change the thumbnail in Studio if you want
+    04:00  Long video goes Public by itself
+    06:00  Short goes Public by itself
 
 Queue after 001 (already done on laptop):
   next cloud runs → 002 → 003 → 004 → then need new scripts
@@ -145,7 +147,7 @@ F. IF SOMETHING FAILS
 G. FILES YOU WILL USE OFTEN
 ============================================================
 auto-pilot.txt                 ← this checklist
-channel.json                   ← 18:00 / 20:00 / which weekdays
+channel.json                   ← 04:00 / 06:00 / which weekdays
 .github/workflows/make-video.yml
 topics/queue.json              ← order of videos
 state/published.json           ← already made (machine)
