@@ -155,6 +155,39 @@
           "comment_id": "UgxDjmDnmSutCsXZeV94AaABAg"
         }
       ]
+    },
+    {
+      "id": "008-funeral-grant-3000",
+      "title": "เงินค่าทำศพผู้สูงอายุ 3,000 บาท ญาติต้องยื่นภายใน 6 เดือน นับจากวันไหน",
+      "short_title": "ไฮไลต์ | เงินค่าทำศพผู้สูงอายุ 3,000 บาท ญาติต้องยื่นภายใน 6 เดือน นับจากวันไหน",
+      "as_of": "17 พฤศจิกายน 2569",
+      "rendered_at": "2026-12-13",
+      "seconds": 871.5,
+      "short_seconds": 67.0,
+      "youtube_id": "Lsr5AZ9iZsM",
+      "short_youtube_id": "YAKe2xJiamk",
+      "publish": "ข้อมูลเก่ากว่า 20 วัน จึงอัปเป็นส่วนตัวแทนการตั้งเวลา ตรวจตัวเลขแล้วค่อยกดเผยแพร่เอง",
+      "publish_at": "",
+      "short_publish_at": "",
+      "playlist_id": "PLPuw-UvXEDw0",
+      "comment_id": "",
+      "short_comment_id": "",
+      "extra_shorts": [
+        {
+          "kind": "quiz",
+          "title": "ทายก่อนเฉลย | เวลา 6 เดือนสำหรับยื่นขอเงินค่าทำศพผู้สูงอายุ เริ่มนับจากวันไหน",
+          "youtube_id": "NETvhoKJArw",
+          "publish_at": "",
+          "comment_id": ""
+        },
+        {
+          "kind": "focus",
+          "title": "ระวัง! เข้าใจผิดบ่อย | เงินค่าทำศพผู้สูงอายุ 3,000 บาท ญาติต้องยื่นภายใน 6 เดือน นับจากวันไหน",
+          "youtube_id": "BRYYfX9BQ3Q",
+          "publish_at": "",
+          "comment_id": ""
+        }
+      ]
     }
   ]
 }
