@@ -188,6 +188,39 @@
           "comment_id": "UgypNBBV0i_MZssE3M94AaABAg"
         }
       ]
+    },
+    {
+      "id": "009-born-2510-register",
+      "title": "ลงทะเบียนเบี้ยผู้สูงอายุ คนเกิดปี 2510–2511 ทำได้แล้ว ก่อน 30 ก.ย. 70",
+      "short_title": "ไฮไลต์ | ลงทะเบียนเบี้ยผู้สูงอายุ คนเกิดปี 2510–2511 ทำได้แล้ว ก่อน 30 ก.ย. 70",
+      "as_of": "17 พฤศจิกายน 2569",
+      "rendered_at": "2026-12-14",
+      "seconds": 876.8,
+      "short_seconds": 73.0,
+      "youtube_id": "sanLMfQUPHY",
+      "short_youtube_id": "jtn7mnumIhs",
+      "publish": "ข้อมูลเก่ากว่า 20 วัน จึงอัปเป็นส่วนตัวแทนการตั้งเวลา ตรวจตัวเลขแล้วค่อยกดเผยแพร่เอง",
+      "publish_at": "",
+      "short_publish_at": "",
+      "playlist_id": "PLQZ_P9X23bdo",
+      "comment_id": "",
+      "short_comment_id": "",
+      "extra_shorts": [
+        {
+          "kind": "quiz",
+          "title": "ทายก่อนเฉลย | คุณแม่ชื่ออยู่ในทะเบียนบ้านต่างจังหวัด แต่มาอยู่กับลูกในกรุงเทพฯ ต้องไปลงทะเบียนเบี้ย…",
+          "youtube_id": "P0JidcGIrhY",
+          "publish_at": "",
+          "comment_id": ""
+        },
+        {
+          "kind": "focus",
+          "title": "ระวัง! พลาดบ่อย | ลงทะเบียนเบี้ยผู้สูงอายุ คนเกิดปี 2510–2511 ทำได้แล้ว ก่อน 30 ก.ย. 70",
+          "youtube_id": "IyID-MtoxKU",
+          "publish_at": "",
+          "comment_id": ""
+        }
+      ]
     }
   ]
 }
