@@ -1,7 +1,7 @@
 # Manual YouTube jobs
 
 Only the things YouTube's API cannot do. Everything else (upload, title, description, tags, thumbnail, captions, playlist, schedule, comments) is automatic.
-Videos stay here until 10 days after they go public. Times are Thailand time. Updated Wed 16 Dec 16:32.
+Videos stay here until 10 days after they go public. Times are Thailand time. Updated Thu 17 Dec 08:49.
 
 About 5 minutes per video. Do the long video after it goes public (04:00), the Short after 06:00.
 
@@ -54,7 +54,7 @@ Option C
 Public from **time not set** · Long: https://youtu.be/sanLMfQUPHY · Short: https://youtube.com/shorts/jtn7mnumIhs
 
 ### Long video
-- [ ] **Pin the comment**: GitHub posts it about 20 min after time not set. Then https://studio.youtube.com/video/sanLMfQUPHY/comments → three dots → **Pin**
+- [ ] **Pin the comment**: open https://www.youtube.com/watch?v=sanLMfQUPHY&lc=Ugy9OLrYScULOcWHQbF4AaABAg → three dots on the comment → **Pin**
 - [ ] **End screen**: https://studio.youtube.com/video/sanLMfQUPHY/editor → End screen → **Import from video** → pick "เงินค่าทำศพผู้สูงอายุ 3,000 บาท ญาติต้องยื่นภายใน 6 เดือน นับจากวันไหน" → **Save**
 - [ ] *(optional)* **Card**: same editor → Cards → **Playlist** at about the middle of the video
 
